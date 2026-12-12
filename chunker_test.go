@@ -26,6 +26,19 @@ func TestChunkDocumentSplitsOnHeadings(t *testing.T) {
 	}
 }
 
+func TestParseHeadingTrimsClosingHashes(t *testing.T) {
+	level, text, ok := parseHeading("## Beta ##")
+	if !ok {
+		t.Fatal("want the heading recognised")
+	}
+	if level != 2 || text != "Beta" {
+		t.Fatalf("unexpected heading: level %d text %q", level, text)
+	}
+	if _, _, ok := parseHeading("####### too deep"); ok {
+		t.Fatal("seven hashes should not be a heading")
+	}
+}
+
 func TestChunkDocumentRecordsExactText(t *testing.T) {
 	for _, chunk := range ChunkDocument("doc.md", []byte(sampleDoc), 1500) {
 		if got := sampleDoc[chunk.StartByte:chunk.EndByte]; got != chunk.Text {
